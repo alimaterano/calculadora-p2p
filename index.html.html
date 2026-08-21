@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<link rel="manifest" href="manifest.json">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora P2P Binance</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const P2PCalculator = () => {
+            const [capital, setCapital] = useState(100);
+            // El orden cambia: Primero Vendes, luego Compras con esos VES
+            const [sellPrice, setSellPrice] = useState(932.00);
+            const [buyPrice, setBuyPrice] = useState(926.10);
+
+            // Parsing de variables
+            const c = parseFloat(capital) || 0;
+            const sp = parseFloat(sellPrice) || 0;
+            const bp = parseFloat(buyPrice) || 0;
+
+            // Fórmulas exactas extraídas del Excel
+            const gananciaUnitaria = (sp * 0.9975) - (bp * 1.0025);
+            const gananciaTotalVES = c * gananciaUnitaria;
+            
+            // Punto Crítico: Precio Máximo de Compra permitido dado el Precio de Venta
+            const puntoCritico = sp * 0.995;
+
+            // Detalles del flujo de caja
+            const capitalRecibidoVES = c * sp * 0.9975;
+            const capitalNecesarioVES = c * bp * 1.0025;
+
+            return (
+                <div className="min-h-screen flex items-center justify-center p-4">
+                    <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-3xl">
+                        <h1 className="text-3xl font-bold text-center text-slate-800 mb-8">
+                            Calculadora P2P (Maker)
+                        </h1>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            {/* Panel de Entradas */}
+                            <div className="space-y-5 bg-slate-50 p-6 rounded-xl border border-slate-200">
+                                <h2 className="text-xl font-semibold text-slate-700 border-b pb-2">Configuración del Ciclo</h2>
+                                
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-600 mb-1">Capital (USDT)</label>
+                                    <input
+                                        type="number"
+                                        className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                        value={capital}
+                                        onChange={(e) => setCapital(e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="relative">
+                                    <label className="block text-sm font-medium text-slate-600 mb-1">1. Precio de Venta (VES)</label>
+                                    <p className="text-xs text-slate-400 mb-2">A cómo ofreces tus USDT en el mercado</p>
+                                    <input
+                                        type="number"
+                                        className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                        value={sellPrice}
+                                        onChange={(e) => setSellPrice(e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="relative">
+                                    <label className="block text-sm font-medium text-slate-600 mb-1">2. Precio de Compra (VES)</label>
+                                    <p className="text-xs text-slate-400 mb-2">A cómo recompras USDT con los VES obtenidos</p>
+                                    <input
+                                        type="number"
+                                        className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                        value={buyPrice}
+                                        onChange={(e) => setBuyPrice(e.target.value)}
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Panel de Resultados */}
+                            <div className="space-y-4 bg-emerald-50 p-6 rounded-xl border border-emerald-100 flex flex-col justify-between">
+                                <div>
+                                    <h2 className="text-xl font-semibold text-emerald-900 border-b border-emerald-200 pb-2 mb-4">Métricas del Ciclo</h2>
+
+                                    <div className="flex justify-between items-center py-2">
+                                        <span className="text-sm text-emerald-700">Recibes en Banco (VES)</span>
+                                        <span className="font-mono">{capitalRecibidoVES.toFixed(2)}</span>
+                                    </div>
+
+                                    <div className="flex justify-between items-center py-2">
+                                        <span className="text-sm text-emerald-700">Costo de Recompra (VES)</span>
+                                        <span className="font-mono">{capitalNecesarioVES.toFixed(2)}</span>
+                                    </div>
+
+                                    <div className="flex justify-between items-center py-2 border-t border-emerald-200 mt-2 pt-2">
+                                        <span className="text-sm text-emerald-800 font-semibold">Ganancia Unitaria (x USDT)</span>
+                                        <span className={`font-mono font-bold ${gananciaUnitaria >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
+                                            {gananciaUnitaria.toFixed(2)}
+                                        </span>
+                                    </div>
+
+                                    <div className="flex justify-between items-center py-2 bg-emerald-100/70 rounded-lg px-2 mt-2">
+                                        <span className="font-bold text-emerald-900">Ganancia Neta (VES)</span>
+                                        <span className={`text-lg font-mono font-black ${gananciaTotalVES >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
+                                            {gananciaTotalVES.toFixed(2)}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="mt-4 bg-rose-100 border border-rose-300 p-4 rounded-lg">
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-sm font-bold text-rose-900">Punto Crítico (Máx. Compra)</span>
+                                        <span className="font-mono font-bold text-rose-900 text-lg">{puntoCritico.toFixed(2)}</span>
+                                    </div>
+                                    <p className="text-xs text-rose-800 mt-2">
+                                        Si recompras USDT por encima de <b>{puntoCritico.toFixed(2)} VES</b>, perderás dinero debido a las comisiones del 0.25%.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<P2PCalculator />);
+    </script>
+</body>
+</html>
